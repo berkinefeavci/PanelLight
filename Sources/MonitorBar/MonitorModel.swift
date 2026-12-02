@@ -31,46 +31,24 @@ enum IssueSource: Equatable {
 
     @Published private(set) var redNight = UserDefaults.standard.bool(forKey: "redNight")
 
+    private let redFilter = RedNightFilter()
+
     func setRedNight(_ enabled: Bool) {
+        if enabled && !redFilter.turnOn() {
+            report(String(localized: "Red night is not available on this Mac."))
+            return
+        }
+        if !enabled { redFilter.turnOff() }
         redNight = enabled
         UserDefaults.standard.set(enabled, forKey: "redNight")
-        syncRedNight()
     }
 
-    private var redNightTimer: Timer?
-
-    private var redNightIDs: Set<CGDirectDisplayID> {
-        Set(displays.map(\.id) + [builtInDisplay?.id].compactMap { $0 })
-    }
-
-    private let redOverlay = RedNightOverlay()
-    private var redNightApplied: Set<CGDirectDisplayID> = []
-    private var redOverlayIDs: Set<CGDirectDisplayID> = []
-
-    // Monitors turn red through gamma; the built-in panel (which must not get a gamma table) and any screen gamma
-    // cannot reach get the red layer.
-    private func syncRedNight() {
-        let ids = redNight ? redNightIDs : []
-        redOverlayIDs = gamma.setRedNight(on: ids)
-        redNightApplied = ids
-        redOverlay.show(on: redOverlayIDs)
-        if redNight && redNightTimer == nil {
-            let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.keepRedNight() }
-            }
-            timer.tolerance = 0.5
-            redNightTimer = timer
-        } else if !redNight {
-            redNightTimer?.invalidate()
-            redNightTimer = nil
-        }
-    }
-
-    // A monitor that sleeps or reconnects comes back with its normal colors; put red back on every display.
-    private func keepRedNight() {
-        if redNightIDs != redNightApplied { return syncRedNight() }
-        gamma.reassertRedNight()
-        redOverlay.show(on: redOverlayIDs)
+    // Color Filters turned off or changed in System Settings ends red night; the user's choice stays.
+    private func syncRedNightWithSystem() {
+        guard redNight, !redFilter.isOn else { return }
+        redFilter.forget()
+        redNight = false
+        UserDefaults.standard.set(false, forKey: "redNight")
     }
 
     private let discovery = DisplayDiscovery()
@@ -158,6 +136,7 @@ enum IssueSource: Equatable {
     func start() {
         LegacySettings.removeObsoleteKeys()
         GammaContrastController.recoverAfterCrash()
+        if redNight { redNight = redFilter.turnOn() } else { redFilter.recover() }
         readLoginItem()
         discovery.onChange = { [weak self] displays, force in
             MainActor.assumeIsolated { self?.updateDisplays(displays, force: force) }
@@ -177,11 +156,8 @@ enum IssueSource: Equatable {
         keyboardWritePending = false
         pollTimer?.invalidate()
         pollTimer = nil
-        redNightTimer?.invalidate()
-        redNightTimer = nil
-        redOverlay.show(on: [])
-        redNightApplied = []
-        redOverlayIDs = []
+        // Red night stays switched on in the panel and comes back at the next launch.
+        if redNight { redFilter.turnOff() }
         gamma.restoreAll()
         dimmer.removeAll()
         linkDimmer.removeAll()
@@ -223,7 +199,7 @@ enum IssueSource: Equatable {
     }
 
     private func forgetLockedControls() {
-        for id in contrastLocked { gamma.clearContrast(id) }
+        for id in contrastLocked { gamma.restore(id) }
         if !contrastLocked.isEmpty { contrastLocked = [] }
         if !brightnessLocked.isEmpty { brightnessLocked = [] }
         ignoredBrightnessWrites = [:]
@@ -473,7 +449,6 @@ enum IssueSource: Equatable {
             lastMirroredBuiltIn = nil
         }
         displays = newDisplays
-        if redNight { syncRedNight() }
         if newDisplays.isEmpty {
             probes = []
             softwareDimmed = []
@@ -629,7 +604,10 @@ enum IssueSource: Equatable {
     func setPanelVisible(_ visible: Bool) {
         guard visible != isPanelVisible else { return }
         isPanelVisible = visible
-        if visible { poll() }
+        if visible {
+            poll()
+            syncRedNightWithSystem()
+        }
         updatePolling()
     }
 

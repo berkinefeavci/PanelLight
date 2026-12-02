@@ -17,12 +17,9 @@ final class DisplayAdjustmentTests: XCTestCase {
         XCTAssertTrue(GammaContrastController.usesGamma(isBuiltIn: false, tableCapacity: 1024))
     }
 
-    func testRedNightHandsScreensWithoutGammaToTheRedLayer() {
+    func testScreensWithoutGammaAreLeftAlone() {
         let controller = GammaContrastController()
-        let missing: CGDirectDisplayID = 0x7FFF_FF01
-        XCTAssertEqual(controller.setRedNight(on: [missing]), [missing])
+        XCTAssertFalse(controller.apply(80, to: 0x7FFF_FF01))
         XCTAssertTrue(controller.adjustedDisplays.isEmpty)
-        XCTAssertEqual(controller.setRedNight(on: []), [])
-        XCTAssertFalse(controller.apply(80, to: missing))
     }
 }
