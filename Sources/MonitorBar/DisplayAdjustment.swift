@@ -6,8 +6,17 @@ func adjustedContrastTable(_ values: [CGGammaValue], percent: Double) -> [CGGamm
     return values.map { min(1, max(0, ($0 - 0.5) * factor + 0.5)) }
 }
 
-// Contrast through the display's gamma table: the built-in display, and monitors that keep DDC/CI contrast fixed.
+// Contrast and red night through the display's gamma table, for external monitors only.
 final class GammaContrastController {
+    // Built-in panels never get a gamma table. On M5 Pro/Max the table is accepted but never shown (Apple FB22273730),
+    // and on a built-in XDR panel with auto-brightness macOS stretches it over the whole EDR range: the screen washes
+    // out to white and can stay that way after the app quits. Screen captures still look normal, so it is easy to miss.
+    static func usesGamma(isBuiltIn: Bool, tableCapacity: UInt32) -> Bool { !isBuiltIn && tableCapacity > 0 }
+
+    static func usesGamma(_ display: CGDirectDisplayID) -> Bool {
+        usesGamma(isBuiltIn: CGDisplayIsBuiltin(display) != 0, tableCapacity: CGDisplayGammaTableCapacity(display))
+    }
+
     // The key name predates external displays; kept so a crash in an older build is still recovered.
     private static let modifiedKey = "builtInGammaModified"
 
@@ -25,21 +34,22 @@ final class GammaContrastController {
     private var nightDisplays: Set<CGDirectDisplayID> = []
 
     // Both features share one original table. Disabling either leaves the other in effect.
-    func setRedNight(on displays: Set<CGDirectDisplayID>) -> Bool {
-        let affected = nightDisplays.union(displays)
-        nightDisplays = displays
-        var success = true
+    // Returns the displays that stay unred here (the built-in panel, screens without a gamma table, failed writes);
+    // the caller covers those with the red layer instead.
+    func setRedNight(on displays: Set<CGDirectDisplayID>) -> Set<CGDirectDisplayID> {
+        let targets = displays.filter(Self.usesGamma)
+        let affected = nightDisplays.union(targets)
+        nightDisplays = targets
+        var uncovered = displays.subtracting(targets)
         for id in affected {
-            if displays.contains(id) || contrast[id] != nil {
-                if !write(contrast[id] ?? 50, to: id) { success = false }
+            if targets.contains(id) || contrast[id] != nil {
+                if !write(contrast[id] ?? 50, to: id), targets.contains(id) { uncovered.insert(id) }
             } else {
                 restore(id)
             }
         }
-        return success
+        return uncovered
     }
-
-    var redNightDisplays: Set<CGDirectDisplayID> { nightDisplays }
 
     // macOS drops a display's gamma table when a monitor sleeps, wakes or reloads its profile, often without a reconfiguration event.
     func reassertRedNight() {
@@ -70,6 +80,7 @@ final class GammaContrastController {
     }
 
     private func write(_ percent: Double, to display: CGDirectDisplayID) -> Bool {
+        guard Self.usesGamma(display) else { return false }
         if originals[display] == nil {
             let capacity = CGDisplayGammaTableCapacity(display)
             guard capacity > 0 else { return false }

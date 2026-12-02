@@ -44,12 +44,16 @@ enum IssueSource: Equatable {
     }
 
     private let redOverlay = RedNightOverlay()
+    private var redNightApplied: Set<CGDirectDisplayID> = []
+    private var redOverlayIDs: Set<CGDirectDisplayID> = []
 
+    // Monitors turn red through gamma; the built-in panel (which must not get a gamma table) and any screen gamma
+    // cannot reach get the red layer.
     private func syncRedNight() {
-        if !gamma.setRedNight(on: redNight ? redNightIDs : []) {
-            report(String(localized: "Some displays could not apply red night mode."))
-        }
-        redOverlay.show(on: redNight ? Set([builtInDisplay?.id].compactMap { $0 }) : [])
+        let ids = redNight ? redNightIDs : []
+        redOverlayIDs = gamma.setRedNight(on: ids)
+        redNightApplied = ids
+        redOverlay.show(on: redOverlayIDs)
         if redNight && redNightTimer == nil {
             let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.keepRedNight() }
@@ -64,9 +68,9 @@ enum IssueSource: Equatable {
 
     // A monitor that sleeps or reconnects comes back with its normal colors; put red back on every display.
     private func keepRedNight() {
-        if redNightIDs != gamma.redNightDisplays { return syncRedNight() }
+        if redNightIDs != redNightApplied { return syncRedNight() }
         gamma.reassertRedNight()
-        redOverlay.show(on: Set([builtInDisplay?.id].compactMap { $0 }))
+        redOverlay.show(on: redOverlayIDs)
     }
 
     private let discovery = DisplayDiscovery()
@@ -88,7 +92,6 @@ enum IssueSource: Equatable {
     private var keyboardRequest = 0
     private var keyboardWritePending = false
     private var builtInWritePending = false
-    private var builtInContrastFailed = false
     private var errorSource: IssueSource?
     // A probe is running; the same display list does not start another one.
     private var isProbing = false
@@ -177,6 +180,8 @@ enum IssueSource: Equatable {
         redNightTimer?.invalidate()
         redNightTimer = nil
         redOverlay.show(on: [])
+        redNightApplied = []
+        redOverlayIDs = []
         gamma.restoreAll()
         dimmer.removeAll()
         linkDimmer.removeAll()
@@ -392,8 +397,8 @@ enum IssueSource: Equatable {
         }
     }
 
-    // One contrast control for every screen that supports it: monitors over DDC/CI, the Mac and monitors that
-    // keep DDC/CI contrast fixed via gamma.
+    // One contrast control for every monitor that supports it: over DDC/CI, or via gamma for monitors that keep
+    // DDC/CI contrast fixed. The built-in panel is left alone (see GammaContrastController.usesGamma).
     func setContrast(_ value: Double) {
         let hardware = probes.compactMap { probe -> (DisplayIdentity, UInt16)? in
             guard !contrastLocked.contains(probe.display.id), let levels = probe.contrast,
@@ -409,9 +414,6 @@ enum IssueSource: Equatable {
         let request = contrastRequest
         contrastScheduler.schedule(after: 0.15) { [weak self] in
             guard let self, self.generation == token else { return }
-            self.builtInContrastFailed = self.builtInDisplay.map {
-                !self.gamma.apply(value, to: $0.id)
-            } ?? false
             for display in software where self.contrastLocked.contains(display.id) {
                 self.setGammaContrast(value, on: display)
             }
@@ -555,11 +557,7 @@ enum IssueSource: Equatable {
                 case .applied(let levels), .adjusted(let levels):
                     // A monitor that rounds or clamps the level is not an error: the slider shows where it landed.
                     self.replaceLevels(levels, vcp: vcp, displayID: display.id)
-                    if vcp == 0x12 && self.builtInContrastFailed {
-                        self.report(String(localized: "Built-in display contrast could not be applied"))
-                    } else {
-                        self.clearError()
-                    }
+                    self.clearError()
                 case .ignored(let levels):
                     // One ignored brightness write is not a lock yet (a monitor still waking up misses some):
                     // show the level it really has.

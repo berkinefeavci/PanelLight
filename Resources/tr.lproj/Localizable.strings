@@ -39,7 +39,6 @@
 "Night Shift change was not confirmed" = "Night Shift değişikliği doğrulanmadı";
 "Built-in display change was not confirmed" = "Yerleşik ekran değişikliği doğrulanmadı";
 "Built-in display brightness is unavailable" = "Yerleşik ekran parlaklığı kullanılamıyor";
-"Built-in display contrast could not be applied" = "Yerleşik ekran kontrastı uygulanamadı";
 "%@ contrast could not be applied" = "%@ kontrastı uygulanamadı";
 "The monitor keeps its brightness fixed (HDR or picture mode), dimmed in software." = "Monitör parlaklığı sabit tutuyor (HDR ya da resim modu), yazılımla karartılıyor.";
 "The monitor keeps its contrast fixed, adjusted in software." = "Monitör kontrastı sabit tutuyor, kontrast yazılımla ayarlanıyor.";
@@ -73,4 +72,3 @@
 "External displays" = "Harici ekranlar";
 
 "Red night" = "Kırmızı gece";
-"Some displays could not apply red night mode." = "Bazı ekranlarda kırmızı gece modu uygulanamadı.";

@@ -10,7 +10,7 @@ Every display on your Mac, one menu bar panel. PanelLight controls the brightnes
 - **Link.** Turn on **Link** and the rows collapse into a single **All displays** slider. The Mac's brightness keys then move every display together.
 - **Hardware brightness over DDC/CI.** Monitors that support DDC/CI change their real backlight, not a filter.
 - **Software dimming as a fallback.** Sidecar, AirPlay, and monitors that do not answer DDC/CI are dimmed with a click-through overlay, marked **Software** in the panel.
-- **Keyboard backlight, contrast, and Night Shift.** The contrast row appears only while a connected monitor reports DDC/CI contrast. It then applies to every such monitor and, through a color curve, to the built-in display. Night Shift switches to warm light from the panel.
+- **Keyboard backlight, contrast, and Night Shift.** The contrast row appears only while a connected monitor reports DDC/CI contrast. It then applies to every such monitor; the built-in display is left unchanged. Night Shift switches to warm light from the panel.
 - **Show only what you use.** Hide the keyboard backlight, contrast, Night Shift, or monitor input rows in Settings. Hiding a row does not change the light or setting itself.
 - **Open at login**, custom slider colors, and Liquid Glass on macOS 26.
 - English and Turkish, following your macOS language.
@@ -58,7 +58,7 @@ dist/PanelLight.app/Contents/MacOS/MonitorBar --preview   # opens the panel in a
 ## Notes
 
 - Percentages are device control values, not measured light output.
-- Contrast on the built-in display uses a gamma curve and is offered only together with a monitor that supports contrast. PanelLight restores the original curve on exit, and again on the next launch if it ever quits unexpectedly. Other color tools such as Night Shift can replace the curve while PanelLight runs.
+- PanelLight never changes the built-in display's gamma curve. On M5 Pro and M5 Max Macs macOS ignores it (Apple FB22273730), and on built-in XDR displays with automatic brightness it can wash the screen out to white. Red night tints the built-in display with a red layer instead; monitors get a red gamma curve. PanelLight restores monitor curves on exit, and again on the next launch if it ever quits unexpectedly. Other color tools such as Night Shift can replace a monitor's curve while PanelLight runs.
 - PanelLight does not take over the brightness keys. With **Link** on, it follows the built-in display when you press them.
 
 ## Source research
