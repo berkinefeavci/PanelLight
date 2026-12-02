@@ -28,11 +28,11 @@ Download the latest signed and notarized app from [GitHub Releases](https://gith
 | Monitor brightness | Monitors with DDC/CI turned on in their own menu, connected over USB-C or DisplayPort. The built-in HDMI port on some Macs, and some docks, adapters, and DisplayLink devices, do not pass DDC/CI; those monitors fall back to software dimming. |
 | iPad / AirPlay | Software dimming only. The iPad's own backlight can be changed only on the iPad. |
 
-Tested on a MacBook Pro (Apple Silicon) with a Fazeon X27F166QB monitor over DDC/CI and an iPad in Sidecar. Other Macs and monitors have not been tested yet. If yours does or does not work, please [open an issue](https://github.com/berkinefeavci/PanelLight/issues/new/choose) with your Mac and monitor model. That is how the compatibility list grows.
+Tested on MacBook Pros (Apple Silicon, including M5 Pro) with Fazeon X27F166QB and TCL 27G64 monitors over DDC/CI and an iPad in Sidecar. Other Macs and monitors have not been tested yet. If yours does or does not work, please [open an issue](https://github.com/berkinefeavci/PanelLight/issues/new/choose) with your Mac and monitor model. That is how the compatibility list grows.
 
 ## Why it is not on the Mac App Store
 
-Monitor brightness over DDC/CI, built-in display brightness, the keyboard backlight, and Night Shift are reached through private macOS interfaces that the App Store sandbox does not allow. Tools such as MonitorControl and Lunar are distributed outside the App Store for the same reason. A macOS update can change these interfaces. When the keyboard backlight or Night Shift stops responding, PanelLight hides that row; a monitor that stops answering DDC/CI is dimmed in software instead.
+Monitor brightness over DDC/CI, built-in display brightness, the keyboard backlight, Night Shift, and the Color Filters setting used by red night are reached through private macOS interfaces that the App Store sandbox does not allow. Tools such as MonitorControl and Lunar are distributed outside the App Store for the same reason. A macOS update can change these interfaces. When the keyboard backlight or Night Shift stops responding, PanelLight hides that row; a monitor that stops answering DDC/CI is dimmed in software instead.
 
 ## Privacy
 
