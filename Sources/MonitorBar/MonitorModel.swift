@@ -29,6 +29,46 @@ enum IssueSource: Equatable {
     @Published private(set) var contrastLocked: Set<UInt32> = []
     @Published private(set) var brightnessLocked: Set<UInt32> = []
 
+    @Published private(set) var redNight = UserDefaults.standard.bool(forKey: "redNight")
+
+    func setRedNight(_ enabled: Bool) {
+        redNight = enabled
+        UserDefaults.standard.set(enabled, forKey: "redNight")
+        syncRedNight()
+    }
+
+    private var redNightTimer: Timer?
+
+    private var redNightIDs: Set<CGDirectDisplayID> {
+        Set(displays.map(\.id) + [builtInDisplay?.id].compactMap { $0 })
+    }
+
+    private let redOverlay = RedNightOverlay()
+
+    private func syncRedNight() {
+        if !gamma.setRedNight(on: redNight ? redNightIDs : []) {
+            report(String(localized: "Some displays could not apply red night mode."))
+        }
+        redOverlay.show(on: redNight ? Set([builtInDisplay?.id].compactMap { $0 }) : [])
+        if redNight && redNightTimer == nil {
+            let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.keepRedNight() }
+            }
+            timer.tolerance = 0.5
+            redNightTimer = timer
+        } else if !redNight {
+            redNightTimer?.invalidate()
+            redNightTimer = nil
+        }
+    }
+
+    // A monitor that sleeps or reconnects comes back with its normal colors; put red back on every display.
+    private func keepRedNight() {
+        if redNightIDs != gamma.redNightDisplays { return syncRedNight() }
+        gamma.reassertRedNight()
+        redOverlay.show(on: Set([builtInDisplay?.id].compactMap { $0 }))
+    }
+
     private let discovery = DisplayDiscovery()
     private var brightnessQueues: [UInt32: LatestWriteQueue] = [:]
     private var contrastQueues: [UInt32: LatestWriteQueue] = [:]
@@ -134,6 +174,9 @@ enum IssueSource: Equatable {
         keyboardWritePending = false
         pollTimer?.invalidate()
         pollTimer = nil
+        redNightTimer?.invalidate()
+        redNightTimer = nil
+        redOverlay.show(on: [])
         gamma.restoreAll()
         dimmer.removeAll()
         linkDimmer.removeAll()
@@ -175,7 +218,7 @@ enum IssueSource: Equatable {
     }
 
     private func forgetLockedControls() {
-        for id in contrastLocked { gamma.restore(id) }
+        for id in contrastLocked { gamma.clearContrast(id) }
         if !contrastLocked.isEmpty { contrastLocked = [] }
         if !brightnessLocked.isEmpty { brightnessLocked = [] }
         ignoredBrightnessWrites = [:]
@@ -428,6 +471,7 @@ enum IssueSource: Equatable {
             lastMirroredBuiltIn = nil
         }
         displays = newDisplays
+        if redNight { syncRedNight() }
         if newDisplays.isEmpty {
             probes = []
             softwareDimmed = []

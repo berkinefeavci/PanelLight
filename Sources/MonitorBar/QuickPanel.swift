@@ -95,56 +95,68 @@ struct QuickPanel: View {
             }
             .padding(.top, 12)
 
-            if hasExtraControls {
-                Divider().padding(.vertical, 8)
-                VStack(alignment: .leading, spacing: 6) {
-                    if showKeyboard && model.canChangeKeyboardBrightness {
-                        sliderRow(title: String(localized: "Keyboard backlight"), icon: "keyboard",
-                                  value: { model.keyboardBrightnessValue },
-                                  isBrightness: false, enabled: true,
-                                  tint: barColor(keyboardBarColor)) { model.setKeyboardBrightness($0) }
+            Divider().padding(.vertical, 8)
+            VStack(alignment: .leading, spacing: 6) {
+                if showKeyboard && model.canChangeKeyboardBrightness {
+                    sliderRow(title: String(localized: "Keyboard backlight"), icon: "keyboard",
+                              value: { model.keyboardBrightnessValue },
+                              isBrightness: false, enabled: true,
+                              tint: barColor(keyboardBarColor)) { model.setKeyboardBrightness($0) }
+                }
+                if showContrast && model.canChangeContrast {
+                    sliderRow(title: String(localized: "Contrast"), icon: "circle.lefthalf.filled",
+                              low: "circle.lefthalf.filled", high: "circle.righthalf.filled",
+                              value: { model.contrastValue },
+                              isBrightness: false, enabled: true,
+                              tint: barColor(contrastBarColor)) { model.setContrast($0) }
+                }
+                if showNightShift, let nightShiftWarm = model.nightShiftWarm {
+                    HStack(spacing: 8) {
+                        Image(systemName: "moon.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 16)
+                        Text("Night Shift")
+                        Spacer()
+                        Toggle("Night Shift", isOn: Binding(
+                            get: { model.nightShiftWarm ?? nightShiftWarm },
+                            set: { model.setNightShiftWarm($0) }
+                        ))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
                     }
-                    if showContrast && model.canChangeContrast {
-                        sliderRow(title: String(localized: "Contrast"), icon: "circle.lefthalf.filled",
-                                  low: "circle.lefthalf.filled", high: "circle.righthalf.filled",
-                                  value: { model.contrastValue },
-                                  isBrightness: false, enabled: true,
-                                  tint: barColor(contrastBarColor)) { model.setContrast($0) }
-                    }
-                    if showNightShift, let nightShiftWarm = model.nightShiftWarm {
+                    .font(.system(size: 12, weight: .medium))
+                    .padding(.vertical, 2)
+                }
+                HStack(spacing: 8) {
+                    Image(systemName: "moon.stars.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 16)
+                    Text("Red night")
+                    Spacer()
+                    Toggle("Red night", isOn: Binding(get: { model.redNight }, set: model.setRedNight))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                }
+                .font(.system(size: 12, weight: .medium))
+                .padding(.vertical, 2)
+                if showInputs {
+                    ForEach(model.probes.filter { $0.input != nil }, id: \.display.id) { probe in
                         HStack(spacing: 8) {
-                            Image(systemName: "moon.fill")
+                            Image(systemName: "cable.connector")
                                 .font(.system(size: 11))
                                 .foregroundStyle(.secondary)
                                 .frame(width: 16)
-                            Text("Night Shift")
+                            Text("\(title(probe.display)) input")
+                                .lineLimit(1)
                             Spacer()
-                            Toggle("Night Shift", isOn: Binding(
-                                get: { model.nightShiftWarm ?? nightShiftWarm },
-                                set: { model.setNightShiftWarm($0) }
-                            ))
-                            .labelsHidden()
-                            .toggleStyle(.switch)
-                            .controlSize(.mini)
+                            Text(inputName(probe.input ?? 0))
+                                .foregroundStyle(.secondary)
                         }
                         .font(.system(size: 12, weight: .medium))
-                        .padding(.vertical, 2)
-                    }
-                    if showInputs {
-                        ForEach(model.probes.filter { $0.input != nil }, id: \.display.id) { probe in
-                            HStack(spacing: 8) {
-                                Image(systemName: "cable.connector")
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 16)
-                                Text("\(title(probe.display)) input")
-                                    .lineLimit(1)
-                                Spacer()
-                                Text(inputName(probe.input ?? 0))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .font(.system(size: 12, weight: .medium))
-                        }
                     }
                 }
             }
@@ -175,12 +187,6 @@ struct QuickPanel: View {
             }
             .buttonStyle(.plain)
         }
-    }
-
-    private var hasExtraControls: Bool {
-        (showKeyboard && model.canChangeKeyboardBrightness) || (showContrast && model.canChangeContrast) ||
-            (showNightShift && model.nightShiftWarm != nil) ||
-            (showInputs && model.probes.contains { $0.input != nil })
     }
 
     private func sliderRow(title: String, icon: String, badge: String? = nil,

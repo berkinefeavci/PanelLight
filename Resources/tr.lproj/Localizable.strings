@@ -71,3 +71,6 @@
 "Smooth curve" = "Yumuşak eğri";
 "Uses Apple's continuous curve, like the hardware corners." = "Donanım köşeleri gibi Apple'ın sürekli eğrisini kullanır.";
 "External displays" = "Harici ekranlar";
+
+"Red night" = "Kırmızı gece";
+"Some displays could not apply red night mode." = "Bazı ekranlarda kırmızı gece modu uygulanamadı.";
