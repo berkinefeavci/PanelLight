@@ -23,12 +23,23 @@
 	</array>
 	<key>CFBundleName</key>
 	<string>PanelLight</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.berkinavci.MonitorBar.activate</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>panellight</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.3.0</string>
+	<string>0.4.0</string>
 	<key>CFBundleVersion</key>
-	<string>18</string>
+	<string>19</string>
 	<key>LSArchitecturePriority</key>
 	<array>
 		<string>arm64</string>

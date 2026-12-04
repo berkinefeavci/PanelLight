@@ -1,6 +1,7 @@
 import AppKit
 import DDCBridge
 import Foundation
+import ServiceManagement
 import SwiftUI
 
 if CommandLine.arguments.contains("--probe") {
@@ -47,6 +48,12 @@ if CommandLine.arguments.contains("--probe") {
     window.makeKeyAndOrderFront(nil)
     app.run()
 } else {
+    // Before anything writes a preference: a Mac that already has PanelLight settings keeps Pro for free,
+    // a new install gets the 7-day trial.
+    let loginItem: Bool = if #available(macOS 13, *) { SMAppService.mainApp.status != .notRegistered } else { false }
+    ProAccess.bootstrapIfNeeded(existingUser: ProAccess.looksLikeExistingUser(
+        preferences: Bundle.main.bundleIdentifier.flatMap { UserDefaults.standard.persistentDomain(forName: $0) },
+        loginItemRegistered: loginItem))
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
     let delegate = MonitorBarAppDelegate()

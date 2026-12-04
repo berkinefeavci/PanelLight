@@ -63,6 +63,21 @@ private final class MonitorPanel: NSPanel {
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
     }
 
+    // panellight://activate?key=BEA1-… from the page shown after buying.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let key = urls.lazy.compactMap(ProAccess.key(fromActivationURL:)).first else { return }
+        let ok = ProAccess.activate(key)
+        model.refreshPro()
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = ok ? String(localized: "PanelLight Pro is on") : String(localized: "The license could not be activated")
+        alert.informativeText = ok ? String(localized: "Thank you! Every Pro feature is on for this Mac.")
+            : String(localized: "This key is not valid, or it is not for PanelLight.")
+        alert.runModal()
+        if !isOpen { openPanel() }
+        NotificationCenter.default.post(name: ProAccess.showPro, object: nil)
+    }
+
     @objc private func togglePopover() {
         hoverDrop?.hide(animated: false)
         if isOpen { closePanel() } else { openPanel() }

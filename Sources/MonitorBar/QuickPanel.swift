@@ -30,6 +30,10 @@ struct QuickPanel: View {
             Color.clear.preference(key: PanelSizeKey.self, value: geometry.size)
         })
         .onPreferenceChange(PanelSizeKey.self, perform: onSizeChange)
+        .onReceive(NotificationCenter.default.publisher(for: ProAccess.showPro)) { _ in
+            model.readLoginItem()
+            showSettings = true
+        }
     }
 
     private var screenCount: Int { model.displays.count + (model.builtInDisplay == nil ? 0 : 1) }
@@ -86,7 +90,8 @@ struct QuickPanel: View {
                     }
                     ForEach(model.displays, id: \.id) { item in
                         sliderRow(title: title(item), icon: icon(item),
-                                  badge: model.softwareDimmed.contains(item.id) ? String(localized: "Software") : nil,
+                                  badge: model.softwareDimmed.contains(item.id)
+                                      ? (model.isPro ? String(localized: "Software") : String(localized: "Pro")) : nil,
                                   value: { model.brightness(of: item.id) },
                                   enabled: model.canChangeBrightness(of: item.id),
                                   tint: barColor(externalBarColor)) { model.setBrightness($0, of: item.id) }
@@ -94,6 +99,13 @@ struct QuickPanel: View {
                 }
             }
             .padding(.top, 12)
+
+            if !model.proLockedDisplays.isEmpty {
+                ProLockedRow(title: "Software dimming",
+                             detail: "These displays have no DDC/CI brightness. Dimming them is part of Pro.")
+                    .font(.system(size: 11, weight: .medium))
+                    .padding(.top, 8)
+            }
 
             Divider().padding(.vertical, 8)
             VStack(alignment: .leading, spacing: 6) {
@@ -330,6 +342,10 @@ struct QuickPanel: View {
                     Divider().padding(.vertical, 3)
                 }
 
+                sectionTitle("PanelLight Pro")
+                ProSettingsView(model: model)
+                Divider().padding(.vertical, 3)
+
                 sectionTitle("Show in panel")
                 Toggle("Keyboard backlight", isOn: $showKeyboard)
                 Toggle("Contrast", isOn: $showContrast)
@@ -361,6 +377,10 @@ struct QuickPanel: View {
                 Button("Night Shift settings…") { openDisplaySettings() }
                     .buttonStyle(.plain)
                     .foregroundStyle(.blue)
+                Divider().padding(.vertical, 3)
+
+                sectionTitle("Schedule")
+                ScheduleSettingsView(model: model, tint: barColor(externalBarColor))
                 Divider().padding(.vertical, 3)
 
                 if model.nitDisplays.count >= 2 {
@@ -476,7 +496,7 @@ private struct PanelSizeKey: PreferenceKey {
     static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
 }
 
-private struct PanelButtonStyle: ViewModifier {
+struct PanelButtonStyle: ViewModifier {
     let glass: Bool
 
     @ViewBuilder func body(content: Content) -> some View {
