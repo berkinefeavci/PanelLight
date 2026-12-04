@@ -9,7 +9,8 @@ Every display on your Mac, one menu bar panel. PanelLight controls the brightnes
 - **One slider per display.** Built-in display, every connected monitor, and Sidecar or AirPlay screens appear as separate rows at the same time. New displays get their own row when they connect.
 - **Link.** Turn on **Link** and the rows collapse into a single **All displays** slider. The Mac's brightness keys then move every display together.
 - **Hardware brightness over DDC/CI.** Monitors that support DDC/CI change their real backlight, not a filter.
-- **Software dimming as a fallback.** Sidecar, AirPlay, and monitors that do not answer DDC/CI are dimmed with a click-through overlay, marked **Software** in the panel.
+- **Pro (one-time purchase).** The day/night brightness schedule is Pro; DDC/CI brightness and contrast and software dimming stay free. Everyone who used PanelLight before 0.4.0 keeps Pro for free; new installs get a 7-day trial. Activate with the key from the purchase page (`panellight://activate?key=…`) or paste it in Settings.
+- **Software dimming as a fallback (free).** Sidecar, AirPlay, and monitors that do not answer DDC/CI are dimmed with a click-through overlay, marked **Software** in the panel. This stays free after the trial.
 - **Keyboard backlight, contrast, and Night Shift.** The contrast row appears only while a connected monitor reports DDC/CI contrast. It then applies to every such monitor; the built-in display is left unchanged. Night Shift switches to warm light from the panel. Red night turns every display red with macOS's own Color Filters (a full red color tint); switching it off gives back your previous Color Filters setting.
 - **Show only what you use.** Hide the keyboard backlight, contrast, Night Shift, or monitor input rows in Settings. Hiding a row does not change the light or setting itself.
 - **Open at login**, custom slider colors, and Liquid Glass on macOS 26.

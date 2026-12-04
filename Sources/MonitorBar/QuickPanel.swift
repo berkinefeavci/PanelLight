@@ -30,6 +30,10 @@ struct QuickPanel: View {
             Color.clear.preference(key: PanelSizeKey.self, value: geometry.size)
         })
         .onPreferenceChange(PanelSizeKey.self, perform: onSizeChange)
+        .onReceive(NotificationCenter.default.publisher(for: ProAccess.showPro)) { _ in
+            model.readLoginItem()
+            showSettings = true
+        }
     }
 
     private var screenCount: Int { model.displays.count + (model.builtInDisplay == nil ? 0 : 1) }
@@ -330,6 +334,10 @@ struct QuickPanel: View {
                     Divider().padding(.vertical, 3)
                 }
 
+                sectionTitle("PanelLight Pro")
+                ProSettingsView(model: model)
+                Divider().padding(.vertical, 3)
+
                 sectionTitle("Show in panel")
                 Toggle("Keyboard backlight", isOn: $showKeyboard)
                 Toggle("Contrast", isOn: $showContrast)
@@ -361,6 +369,10 @@ struct QuickPanel: View {
                 Button("Night Shift settings…") { openDisplaySettings() }
                     .buttonStyle(.plain)
                     .foregroundStyle(.blue)
+                Divider().padding(.vertical, 3)
+
+                sectionTitle("Schedule")
+                ScheduleSettingsView(model: model, tint: barColor(externalBarColor))
                 Divider().padding(.vertical, 3)
 
                 if model.nitDisplays.count >= 2 {
@@ -476,7 +488,7 @@ private struct PanelSizeKey: PreferenceKey {
     static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
 }
 
-private struct PanelButtonStyle: ViewModifier {
+struct PanelButtonStyle: ViewModifier {
     let glass: Bool
 
     @ViewBuilder func body(content: Content) -> some View {

@@ -6,6 +6,10 @@ import AppKit
     private var levels: [UInt32: Double] = [:]
     private var windows: [UInt32: NSWindow] = [:]
     private var screenObserver: NSObjectProtocol?
+    /// Software dimming is a Pro feature: without Pro the levels are remembered but no overlay is shown.
+    var enabled = true {
+        didSet { if enabled != oldValue { reapply(); if !enabled { hideAll() } } }
+    }
 
     init(maximumDim: Double = 0.9) {
         self.maximumDim = maximumDim
@@ -33,9 +37,11 @@ import AppKit
 
     private func reapply() { for id in levels.keys { apply(id) } }
 
+    private func hideAll() { for id in Array(windows.keys) { windows.removeValue(forKey: id)?.orderOut(nil) } }
+
     private func apply(_ id: UInt32) {
         let value = level(for: id)
-        guard value < 100, let screen = NSScreen.screens.first(where: {
+        guard enabled, value < 100, let screen = NSScreen.screens.first(where: {
             ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id
         }) else {
             windows.removeValue(forKey: id)?.orderOut(nil)

@@ -14,7 +14,7 @@ enum AppInfo {
     }
 }
 
-// Every link the app opens is a constant HTTPS URL into the project's own repository.
+// Support links: constant HTTPS URLs into the project's own repository. The Pro page links are in ProAccess.
 enum SupportLinks {
     private static let repository = "https://github.com/berkinefeavci/PanelLight"
     static let reportBug = URL(string: repository + "/issues/new?template=bug_report.yml")!

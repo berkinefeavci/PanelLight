@@ -73,3 +73,36 @@
 
 "Red night" = "Kırmızı gece";
 "Red night is not available on this Mac." = "Kırmızı gece bu Mac'te kullanılamıyor.";
+
+/* Pro (0.4.0) */
+"PanelLight Pro" = "PanelLight Pro";
+"Get Pro" = "Pro'yu al";
+"Pro" = "Pro";
+"Pro is on: early user gift" = "Pro açık: erken kullanıcı hediyesi";
+"You used PanelLight before Pro existed, so every Pro feature stays free on this Mac. Thank you!" = "PanelLight'ı Pro çıkmadan önce kullandığınız için bütün Pro özellikleri bu Mac'te ücretsiz ve kalıcı. Teşekkürler!";
+"Pro is on" = "Pro açık";
+"The license is saved on this Mac. On a new Mac, enter the same key again." = "Lisans bu Mac'te kayıtlı. Yeni bir Mac'te aynı anahtarı tekrar girin.";
+"Remove license from this Mac" = "Lisansı bu Mac'ten kaldır";
+"Pro trial: 1 day left" = "Pro denemesi: 1 gün kaldı";
+"Pro trial: %lld days left" = "Pro denemesi: %lld gün kaldı";
+"When the trial ends, the free version carries on. Your settings are kept." = "Deneme bitince ücretsiz sürüm devam eder. Ayarlarınız silinmez.";
+"Free version" = "Ücretsiz sürüm";
+"Pro is a one-time purchase: no subscription, updates included." = "Pro tek seferlik bir satın alma: abonelik yok, güncellemeler dahil.";
+"Pro includes the brightness schedule. Brightness, contrast and software dimming stay free." = "Pro, parlaklık zamanlamasını içerir. Parlaklık, kontrast ve yazılımla karartma ücretsiz kalır.";
+"License key" = "Lisans anahtarı";
+"Activate" = "Etkinleştir";
+"This key is not valid, or it is not for PanelLight." = "Bu anahtar geçerli değil ya da PanelLight için değil.";
+"After buying, the link on the page activates Pro by itself." = "Satın aldıktan sonra sayfadaki bağlantı Pro'yu kendiliğinden açar.";
+"I lost my license" = "Lisansımı kaybettim";
+"Schedule" = "Zamanlama";
+"Brightness schedule" = "Parlaklık zamanlaması";
+"A day and a night level that switch by themselves. Included in Pro." = "Kendiliğinden değişen gündüz ve gece seviyesi. Pro'ya dahil.";
+"Night starts" = "Gece başlar";
+"Day starts" = "Gündüz başlar";
+"Night brightness" = "Gece parlaklığı";
+"Day brightness" = "Gündüz parlaklığı";
+"Brightness" = "Parlaklık";
+"Sets every display once when the day or the night begins. Changes you make in between stay." = "Gündüz ya da gece başlarken bütün ekranları bir kez ayarlar. Arada yaptığınız değişiklikler kalır.";
+"PanelLight Pro is on" = "PanelLight Pro açıldı";
+"The license could not be activated" = "Lisans etkinleştirilemedi";
+"Thank you! Every Pro feature is on for this Mac." = "Teşekkürler! Bütün Pro özellikleri bu Mac'te açık.";

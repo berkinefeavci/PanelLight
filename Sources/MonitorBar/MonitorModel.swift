@@ -29,6 +29,55 @@ enum IssueSource: Equatable {
     @Published private(set) var contrastLocked: Set<UInt32> = []
     @Published private(set) var brightnessLocked: Set<UInt32> = []
 
+    @Published private(set) var pro: ProAccess.Status
+    @Published private(set) var schedule = BrightnessSchedule.load()
+    private let proStatus: () -> ProAccess.Status
+    private var minuteTimer: Timer?
+    private var proObserver: NSObjectProtocol?
+    private var lastAppliedNight: Bool?
+
+    var isPro: Bool { pro.isPro }
+
+    init(proStatus: @escaping () -> ProAccess.Status = { ProAccess.status() }) {
+        self.proStatus = proStatus
+        pro = proStatus()
+    }
+
+    /// Trial ended, license entered or removed: the schedule follows.
+    func refreshPro() {
+        let next = proStatus()
+        guard next != pro else { return }
+        pro = next
+        lastAppliedNight = nil
+        applyScheduleIfNeeded()
+    }
+
+    // MARK: Brightness schedule (Pro)
+
+    func setSchedule(_ next: BrightnessSchedule) {
+        schedule = next
+        next.save()
+        lastAppliedNight = nil
+        applyScheduleIfNeeded()
+    }
+
+    /// Sets the day or night level once per change of period, so a manual change in between is left alone.
+    func applyScheduleIfNeeded(now: Date = Date()) {
+        guard isPro, schedule.enabled, schedule.nightStart != schedule.nightEnd else { return }
+        let night = schedule.isNight(at: now)
+        guard lastAppliedNight != night else { return }
+        // Wait for the first display scan; the change is applied once there is something to set.
+        guard builtInDisplay != nil || !probes.isEmpty else { return }
+        lastAppliedNight = night
+        let level = schedule.level(at: now)
+        if linkBrightness && canLinkBrightness {
+            setAllBrightness(level)
+            return
+        }
+        if canChangeBuiltInBrightness { setBuiltInBrightness(level) }
+        for probe in probes where canChangeBrightness(of: probe.display.id) { setExternalBrightness(level, of: probe.display.id) }
+    }
+
     @Published private(set) var redNight = UserDefaults.standard.bool(forKey: "redNight")
 
     private let redFilter = RedNightFilter()
@@ -131,6 +180,7 @@ enum IssueSource: Equatable {
         probes.first { $0.display.id == id }?.brightness?.percent
     }
 
+    /// Software dimming is free: any screen with a brightness value (hardware or overlay) can be changed.
     func canChangeBrightness(of id: UInt32) -> Bool { brightness(of: id) != nil }
 
     func start() {
@@ -142,6 +192,14 @@ enum IssueSource: Equatable {
             MainActor.assumeIsolated { self?.updateDisplays(displays, force: force) }
         }
         discovery.start()
+        proObserver = NotificationCenter.default.addObserver(forName: ProAccess.didChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshPro() }
+        }
+        let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshPro(); self?.applyScheduleIfNeeded() }
+        }
+        timer.tolerance = 10
+        minuteTimer = timer
         pollKeyboardBrightness()
         pollNightShift()
         updatePolling()
@@ -156,6 +214,10 @@ enum IssueSource: Equatable {
         keyboardWritePending = false
         pollTimer?.invalidate()
         pollTimer = nil
+        minuteTimer?.invalidate()
+        minuteTimer = nil
+        if let proObserver { NotificationCenter.default.removeObserver(proObserver) }
+        proObserver = nil
         // Red night stays switched on in the panel and comes back at the next launch.
         if redNight { redFilter.turnOff() }
         gamma.restoreAll()
@@ -502,6 +564,7 @@ enum IssueSource: Equatable {
                 self.syncContrast()
                 self.syncExternalToBuiltIn()
                 self.updatePolling()
+                self.applyScheduleIfNeeded()
             }
         }
     }
@@ -605,6 +668,7 @@ enum IssueSource: Equatable {
         guard visible != isPanelVisible else { return }
         isPanelVisible = visible
         if visible {
+            refreshPro()
             poll()
             syncRedNightWithSystem()
         }
