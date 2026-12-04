@@ -41,17 +41,13 @@ enum IssueSource: Equatable {
     init(proStatus: @escaping () -> ProAccess.Status = { ProAccess.status() }) {
         self.proStatus = proStatus
         pro = proStatus()
-        dimmer.enabled = pro.isPro
-        linkDimmer.enabled = pro.isPro
     }
 
-    /// Trial ended, license entered or removed: overlays and the schedule follow.
+    /// Trial ended, license entered or removed: the schedule follows.
     func refreshPro() {
         let next = proStatus()
         guard next != pro else { return }
         pro = next
-        dimmer.enabled = next.isPro
-        linkDimmer.enabled = next.isPro
         lastAppliedNight = nil
         applyScheduleIfNeeded()
     }
@@ -184,13 +180,8 @@ enum IssueSource: Equatable {
         probes.first { $0.display.id == id }?.brightness?.percent
     }
 
-    /// Dimming by overlay is Pro: a screen without hardware brightness stays untouched without it.
-    func canChangeBrightness(of id: UInt32) -> Bool {
-        brightness(of: id) != nil && (isPro || !softwareDimmed.contains(id))
-    }
-
-    /// Screens whose slider is locked because their only way to dim is the Pro overlay.
-    var proLockedDisplays: [UInt32] { isPro ? [] : displays.map(\.id).filter { softwareDimmed.contains($0) } }
+    /// Software dimming is free: any screen with a brightness value (hardware or overlay) can be changed.
+    func canChangeBrightness(of id: UInt32) -> Bool { brightness(of: id) != nil }
 
     func start() {
         LegacySettings.removeObsoleteKeys()

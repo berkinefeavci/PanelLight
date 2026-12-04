@@ -50,7 +50,6 @@ import XCTest
         status = .free
         model.refreshPro()
         XCTAssertFalse(model.isPro)
-        XCTAssertTrue(model.proLockedDisplays.isEmpty, "no displays, nothing locked")
         status = .licensed
         model.refreshPro()
         XCTAssertTrue(model.isPro)

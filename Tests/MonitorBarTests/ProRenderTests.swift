@@ -36,9 +36,6 @@ import SwiftUI
         }
         let free = MonitorModel(proStatus: { .free })
         try render(VStack(alignment: .leading, spacing: 8) {
-            ProLockedRow(title: "Software dimming", detail: "These displays have no DDC/CI brightness. Dimming them is part of Pro.")
-                .font(.system(size: 11, weight: .medium))
-            Divider()
             ScheduleSettingsView(model: free, tint: .blue)
         }.font(.system(size: 11)), name: "locked-free.png", into: dir)
         let pro = MonitorModel(proStatus: { .licensed })

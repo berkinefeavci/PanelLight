@@ -90,8 +90,7 @@ struct QuickPanel: View {
                     }
                     ForEach(model.displays, id: \.id) { item in
                         sliderRow(title: title(item), icon: icon(item),
-                                  badge: model.softwareDimmed.contains(item.id)
-                                      ? (model.isPro ? String(localized: "Software") : String(localized: "Pro")) : nil,
+                                  badge: model.softwareDimmed.contains(item.id) ? String(localized: "Software") : nil,
                                   value: { model.brightness(of: item.id) },
                                   enabled: model.canChangeBrightness(of: item.id),
                                   tint: barColor(externalBarColor)) { model.setBrightness($0, of: item.id) }
@@ -99,13 +98,6 @@ struct QuickPanel: View {
                 }
             }
             .padding(.top, 12)
-
-            if !model.proLockedDisplays.isEmpty {
-                ProLockedRow(title: "Software dimming",
-                             detail: "These displays have no DDC/CI brightness. Dimming them is part of Pro.")
-                    .font(.system(size: 11, weight: .medium))
-                    .padding(.top, 8)
-            }
 
             Divider().padding(.vertical, 8)
             VStack(alignment: .leading, spacing: 6) {

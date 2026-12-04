@@ -60,7 +60,7 @@ struct ProSettingsView: View {
                 note("Pro is a one-time purchase: no subscription, updates included.")
                 buy
             }
-            Text("Pro includes software dimming for displays without DDC/CI and the brightness schedule. Brightness and contrast over DDC/CI stay free.")
+            Text("Pro includes the brightness schedule. Brightness, contrast and software dimming stay free.")
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

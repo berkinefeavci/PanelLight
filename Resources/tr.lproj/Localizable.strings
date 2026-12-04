@@ -88,14 +88,12 @@
 "When the trial ends, the free version carries on. Your settings are kept." = "Deneme bitince ücretsiz sürüm devam eder. Ayarlarınız silinmez.";
 "Free version" = "Ücretsiz sürüm";
 "Pro is a one-time purchase: no subscription, updates included." = "Pro tek seferlik bir satın alma: abonelik yok, güncellemeler dahil.";
-"Pro includes software dimming for displays without DDC/CI and the brightness schedule. Brightness and contrast over DDC/CI stay free." = "Pro, DDC/CI olmayan ekranlar için yazılımla karartmayı ve parlaklık zamanlamasını içerir. DDC/CI ile parlaklık ve kontrast ücretsiz kalır.";
+"Pro includes the brightness schedule. Brightness, contrast and software dimming stay free." = "Pro, parlaklık zamanlamasını içerir. Parlaklık, kontrast ve yazılımla karartma ücretsiz kalır.";
 "License key" = "Lisans anahtarı";
 "Activate" = "Etkinleştir";
 "This key is not valid, or it is not for PanelLight." = "Bu anahtar geçerli değil ya da PanelLight için değil.";
 "After buying, the link on the page activates Pro by itself." = "Satın aldıktan sonra sayfadaki bağlantı Pro'yu kendiliğinden açar.";
 "I lost my license" = "Lisansımı kaybettim";
-"Software dimming" = "Yazılımla karartma";
-"These displays have no DDC/CI brightness. Dimming them is part of Pro." = "Bu ekranların DDC/CI parlaklığı yok. Karartmaları Pro'ya dahil.";
 "Schedule" = "Zamanlama";
 "Brightness schedule" = "Parlaklık zamanlaması";
 "A day and a night level that switch by themselves. Included in Pro." = "Kendiliğinden değişen gündüz ve gece seviyesi. Pro'ya dahil.";
